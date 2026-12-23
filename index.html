@@ -1,0 +1,31 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HudSweep • Layout inspector</title>
+<style>
+*{box-sizing:border-box}body{background:#10151c;color:#f1f5fa;margin:0 auto;max-width:1230px;padding:4vw;font:15px/1.5 system-ui}
+header,nav,.row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+strong{font-size:22px;letter-spacing:-1px}b,small{color:#64e5be}small{font:12px monospace;letter-spacing:1px}
+h1{font-size:clamp(26px,4vw,46px);letter-spacing:-.04em;margin:35px 0 5px}p{margin:0 0 24px;color:#acbacb}
+main{display:grid;grid-template-columns:2.2fr 1fr;gap:16px;margin:18px 0}
+section,details{background:#19222e;border:1px solid #2c3948;padding:20px;border-radius:14px;min-width:0}
+canvas{width:100%;display:block;background:#0f151c;border-radius:8px;margin:20px 0}
+button,input,textarea{font:inherit;background:#273547;color:white;border:1px solid #425266;padding:9px 13px;border-radius:7px}
+button,summary{cursor:pointer}button:hover,button:focus-visible{border-color:#65efcd}
+button.primary{background:#72edc7;color:#0c2520;font-weight:650}input{width:76px;padding:5px}
+textarea{width:100%;margin:12px 0;font:13px/1.5 monospace;background:#10151c}
+#results{max-height:355px;overflow:auto}#results button{text-align:left;display:block;width:100%;margin:10px 0;overflow-wrap:anywhere;background:#202c39}
+#results button[aria-pressed=true]{border-color:#ffae83}#results small,#error{color:#ffae83}
+label,.muted{font-size:13px;color:#bdcbd9}#error{white-space:pre-wrap}summary{font-weight:600}
+@media(max-width:780px){main{grid-template-columns:1fr}section{padding:14px}}
+</style>
+<header><strong><b>◩</b> HudSweep</strong><small>LOCAL ONLY / 1.1</small></header>
+<h1>Inspect a HUD layout</h1><p>Check a Roblox screen capture for crowded controls, small tap targets and unsafe edges.</p>
+<nav><div class="row"><button id="sample">Problem demo</button><button id="clean">Fixed demo</button></div><button id="save">Export report ↓</button></nav>
+<main><section><div class="row"><small id="meta"></small><span class="muted">Dashed line = safe area</span></div>
+<canvas id="map" width="1400" height="760" aria-label="Scaled control positions. Findings listed separately."></canvas>
+<div class="row"><label>Min target (px) <input type="number" min="1" id="min" value="44"></label><label>Overlap tolerance (px) <input type="number" min="0" id="tol" value="0"></label></div></section>
+<section><strong id="status" aria-live="polite"></strong><div id="results"></div></section></main>
+<details id="panel"><summary>Paste or edit capture JSON</summary>
+<textarea id="source" rows="12" aria-label="Layout JSON" spellcheck="false"></textarea>
+<button class="primary" id="run">Inspect layout</button> <span class="muted">Edits apply when inspected.</span></details>
+<div id="error" role="alert"></div>
+<script src="audit.js"></script><script src="ui.js"></script></html>

@@ -1,0 +1,32 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const compare = require('../compare');
+const demo = require('../demo.json');
+const fixed = require('../fixed.json');
+test('corrected screen resolves all three findings',()=>{
+  const diff = compare(demo,fixed);
+  assert.equal(diff.resolved.length,3);
+  assert.equal(diff.missingControls.length,0);
+  assert.equal(compare(fixed,demo).introduced.length,3);
+});
+test('reordered controls preserve overlap identity',()=>{
+  assert.equal(compare(demo,{...demo,items:[...demo.items].reverse()}).unchanged.length,3);
+});
+test('overlap change is reviewable',()=>{
+  const current = structuredClone(demo);
+  current.items[6].x++;
+  assert.equal(compare(demo,current).changed[0].current.detail,'20 × 55px');
+});
+test('missing controls listed separately',()=>{
+  assert.deepEqual(compare(demo,{...demo,items:demo.items.slice(1)}).missingControls,['Health']);
+});
+test('unmatched scenes rejected',()=>{
+  for (const update of [{height:500},{inset:[0,0,0,0]},{items:[]}])
+    assert.throws(()=>compare(demo,{...demo,...update}));
+});
+test('comparison CLI checks both directions and usage',()=>{
+  const run = (...args)=>require('node:child_process').spawnSync(process.execPath,['compare.js',...args]).status;
+  assert.equal(run('demo.json','fixed.json'),0);
+  assert.equal(run('fixed.json','demo.json'),1);
+  assert.equal(run('demo.json'),2);
+});
