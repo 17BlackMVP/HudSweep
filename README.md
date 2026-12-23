@@ -1,0 +1,67 @@
+# HudSweep
+
+Catch layout regressions in Roblox HUDs before shipping a new screen. Compare real screen snapshots locally or run the same geometry checks in CI. No account, build step or web server required.
+
+## Try it in a minute
+
+For a single portable file, run `node build.js` from the repository root and open **HudSweep.html** in your browser. It contains the inspector, both example layouts and the MIT licence. Share this file without including any of your own captures.
+
+Open **index.html** from the extracted folder. Select the overlap to highlight Dodge and Attack. Their rectangles share 19 × 55 pixels. The Bag is 36 pixels wide and Health crosses the safe boundary by 12 pixels. Choose **Fixed demo** to see how moving two controls and enlarging the third clears all three findings at the default settings.
+
+## Capture a Roblox layout
+
+1. In a local test copy of your place, create a LocalScript under StarterPlayer → StarterPlayerScripts. Paste the contents of studio/Capture.client.luau. Remove it before publishing. The script also checks for Studio at runtime.
+2. Start Play with the desired device emulator setting. Show the menu or HUD, wait for transitions to finish, focus the viewport and press F7. Use the client Output window. Copy just the JSON object without timestamps. If output is truncated, narrow your selection.
+3. Expand **Paste or edit capture JSON**, paste and press **Inspect layout**. Select a finding to isolate the controls. Export creates a local report containing the last inspected scene and settings. For CLI use save the original capture as JSON.
+4. Repeat on your smallest landscape phone, a portrait phone if supported, a tablet and desktop. Capture each state separately. After changing a layout, recapture at the same viewport and compare results.
+
+The Studio adapter is experimental and awaits Studio validation. It includes visible GuiButtons inside enabled ScreenGuis. Add a boolean HudSweep attribute set to true on other objects such as a health bar to include them. Set it to false on individual decorative or intentionally layered controls to omit them. Duplicate names receive a numeric suffix. Names can contain private data. Review before sharing. The adapter prints geometry and control names locally, without sending anything over the network.
+
+## Format and rules
+
+See demo.json. Supply width, height and items with unique string id and pixel x, y, w, h. Coordinates use the top left of the viewport. Set touch to true for tap targets. Optional inset is [left, top, right, bottom] in pixels, default all zero. Set it manually to match your test device and verify coordinate alignment with a screenshot, particularly for ScreenGui inset settings. Do not apply the same inset twice.
+
+- Boundary flags any edge outside the safe rectangle.
+- Target checks both dimensions against a configurable 44 pixel default. This is a project heuristic, not a physical size or platform guarantee.
+- Overlap flags pairs whose intersection exceeds the tolerance on both axes. Touching edges pass.
+
+Up to 200 controls per scene. Axis-aligned rectangles only. Clipping, rotations, stacking, opacity, actual input interception, CoreGui and layout changes between snapshots require manual review. A clean capture cannot guarantee playability.
+
+## Automation
+
+Use Node.js 22+ from the project root. No npm install required.
+
+    node --test
+    node cli.js tests/pass.json
+    node cli.js demo.json tests/pass.json
+
+The CLI prints JSON with default thresholds. Exit 0 means clean, 1 means findings or empty capture, 2 means input error. The last example deliberately exits 1. In your project, run the CLI against newly captured fixtures before merging HUD changes. Static fixtures alone cannot detect changes in Studio. The included workflow tests the checker on pushes and pull requests.
+
+Optional browser checks require Python, Playwright and Chromium. Run python tests/browser.py from the project root.
+
+## Contributing
+
+See CONTRIBUTING.md. MIT licensed. Independent community tool.
+
+## Compare before and after
+
+    node compare.js demo.json fixed.json
+
+The example resolves three findings without removing a control. Reverse the filenames to see a failing regression check. Use two captures with the same viewport, safe area, UI state and stable, unique control names. Avoid relying on automatic numeric suffixes across runs.
+
+The JSON report groups findings by rule and control IDs. Exit 1 requests review for new findings, changed measurements (including improvements) or missing controls. A removed control can make a finding disappear, so always check missingControls. Exit 0 means no such changes, even if old findings remain. Use cli.js for a strict clean-screen requirement. Exit 2 indicates invalid input or a viewport mismatch. This checks geometry only and cannot infer whether layout changes were intentional.
+
+## Verify a Studio integration
+
+Try a blank place with a ScreenGui using IgnoreGuiInset and a TextButton named TestTap. Set AnchorPoint to (0,0), Position to offsets (100,100) and Size to offsets (36,36). Capture at a viewport larger than 320 × 240. Confirm the measured position against the Studio properties and check for a target warning. Increase the size to 48 × 48 and repeat. Report any unexpected offset with the device preset, ScreenInsets property and both anonymised captures. Use a separate test place and exclude unrelated controls.
+
+### Reproduce an overlap in Studio
+
+In a blank Studio place add both scripts from the studio folder as separate LocalScripts in StarterPlayerScripts. Use a viewport at least 320 × 240. In Play mode press F7, then K, then F7 again after the buttons move. Save each JSON object in a separate file.
+
+| State | Tap | Jump | Expected warnings for this pair |
+| --- | --- | --- | --- |
+| Initial | 36 × 36 at x=60 | 48 × 48 at x=88 | Small Tap and an 8 × 36 overlap |
+| After K | 48 × 48 at x=60 | 48 × 48 at x=120 | None |
+
+These are predicted results from the geometry. The Studio fixture still needs verification in the emulator. If you see different results, open a layout issue using only the two anonymised controls. Remove both scripts after the test.
