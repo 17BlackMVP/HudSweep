@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 342" width="960" height="342" font-family="Arial,sans-serif">
+<title>HudSweep compares two layouts with the same eight controls</title>
+<rect width="960" height="342" rx="20" fill="#10151c"/>
+<text x="25" y="38" font-size="20" fill="#ffae83">Before · 3 warnings</text>
+<text x="501" y="38" font-size="20" fill="#64e5be">After · 3 resolved</text>
+<g transform="translate(20 58) scale(.6)"><rect width="740" height="360" rx="12" fill="#1c2a39"/><rect x="24" y="12" width="692" height="336" fill="#131f2b" stroke="#93a8bc" stroke-dasharray="8 6" stroke-width="2"/>
+<rect x="12" y="22" width="180" height="22" fill="#ffae83" fill-opacity=".25" stroke="#ffae83" stroke-width="3" rx="4"/>
+<text x="102.0" y="39.0" text-anchor="middle" fill="white" font-size="17">Health</text>
+<rect x="34" y="50" width="158" height="14" fill="#64e5be" fill-opacity=".25" stroke="#64e5be" stroke-width="3" rx="4"/>
+<rect x="665" y="24" width="36" height="36" fill="#ffae83" fill-opacity=".25" stroke="#ffae83" stroke-width="3" rx="4"/>
+<rect x="48" y="219" width="102" height="102" fill="#64e5be" fill-opacity=".25" stroke="#64e5be" stroke-width="3" rx="4"/>
+<text x="99.0" y="276.0" text-anchor="middle" fill="white" font-size="17">Move</text>
+<rect x="294" y="274" width="54" height="54" fill="#64e5be" fill-opacity=".25" stroke="#64e5be" stroke-width="3" rx="4"/>
+<rect x="358" y="274" width="54" height="54" fill="#64e5be" fill-opacity=".25" stroke="#64e5be" stroke-width="3" rx="4"/>
+<rect x="556" y="251" width="82" height="72" fill="#ffae83" fill-opacity=".25" stroke="#ffae83" stroke-width="3" rx="4"/>
+<text x="597.0" y="293.0" text-anchor="middle" fill="white" font-size="17">Dodge</text>
+<rect x="619" y="220" width="86" height="86" fill="#ffae83" fill-opacity=".25" stroke="#ffae83" stroke-width="3" rx="4"/>
+<text x="662.0" y="269.0" text-anchor="middle" fill="white" font-size="17">Attack</text>
+</g>
+<g transform="translate(496 58) scale(.6)"><rect width="740" height="360" rx="12" fill="#1c2a39"/><rect x="24" y="12" width="692" height="336" fill="#131f2b" stroke="#93a8bc" stroke-dasharray="8 6" stroke-width="2"/>
+<rect x="30" y="22" width="180" height="22" fill="#64e5be" fill-opacity=".25" stroke="#64e5be" stroke-width="3" rx="4"/>
+<text x="120.0" y="39.0" text-anchor="middle" fill="white" font-size="17">Health</text>
+<rect x="34" y="50" width="158" height="14" fill="#64e5be" fill-opacity=".25" stroke="#64e5be" stroke-width="3" rx="4"/>
+<rect x="665" y="24" width="46" height="46" fill="#64e5be" fill-opacity=".25" stroke="#64e5be" stroke-width="3" rx="4"/>
+<rect x="48" y="219" width="102" height="102" fill="#64e5be" fill-opacity=".25" stroke="#64e5be" stroke-width="3" rx="4"/>
+<text x="99.0" y="276.0" text-anchor="middle" fill="white" font-size="17">Move</text>
+<rect x="294" y="274" width="54" height="54" fill="#64e5be" fill-opacity=".25" stroke="#64e5be" stroke-width="3" rx="4"/>
+<rect x="358" y="274" width="54" height="54" fill="#64e5be" fill-opacity=".25" stroke="#64e5be" stroke-width="3" rx="4"/>
+<rect x="524" y="251" width="82" height="72" fill="#64e5be" fill-opacity=".25" stroke="#64e5be" stroke-width="3" rx="4"/>
+<text x="565.0" y="293.0" text-anchor="middle" fill="white" font-size="17">Dodge</text>
+<rect x="619" y="220" width="86" height="86" fill="#64e5be" fill-opacity=".25" stroke="#64e5be" stroke-width="3" rx="4"/>
+<text x="662.0" y="269.0" text-anchor="middle" fill="white" font-size="17">Attack</text>
+</g>
+<text x="25" y="310" font-size="16" fill="#dbe6ee">Unsafe edge · small target · overlap</text>
+<text x="501" y="310" font-size="16" fill="#dbe6ee">Same viewport · all 8 controls retained</text></svg>

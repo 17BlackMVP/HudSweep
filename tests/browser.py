@@ -17,7 +17,22 @@ with sync_playwright() as p:
         with page.expect_download() as result:
             page.click("#save")
         assert len(json.loads(result.value.path().read_text())["findings"]) == 3
+        page.click("#pin")
         page.click("#clean")
+        assert "3 resolved" in page.inner_text("#changes")
+        with page.expect_download() as compared:
+            page.click("#save")
+        exported = compared.value.path()
+        assert len(json.loads(exported.read_text())["comparison"]["resolved"]) == 3
+        page.set_input_files("#file", str(Path(__file__).resolve().parents[1] / "demo.json"))
+        page.wait_for_function("document.querySelector('#changes').textContent.includes('3 unchanged')")
+        page.set_input_files("#file", str(exported))
+        page.wait_for_function("document.querySelector('#changes').textContent.includes('3 resolved')")
+        page.set_input_files("#file", {"name":"broken.json","mimeType":"application/json","buffer":b"{"})
+        page.wait_for_function("document.querySelector('#error').textContent.includes('File not loaded')")
+        page.click("#clear")
+        assert page.inner_text("#changes") == ""
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         assert page.inner_text("#status") == "0 findings"
         page.click("summary")
         page.fill("#source", "INVALID")

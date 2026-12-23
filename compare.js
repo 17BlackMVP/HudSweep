@@ -1,11 +1,10 @@
-#!/usr/bin/env node
 'use strict';
-const audit = require('./audit');
-const fs = require('node:fs');
 
-function compare(before, after) {
+
+function compare(before, after, minimum = 44, tolerance = 0) {
+  const check = typeof module === 'undefined' ? audit : require('./audit');
   function index(scene) {
-    const results = audit(scene);
+    const results = check(scene, minimum, tolerance);
     if (!scene.items.length) throw Error('Cannot compare empty captures');
     return new Map(results.map(f => [
       JSON.stringify([f.rule, [...f.ids].sort()]), f
@@ -32,8 +31,9 @@ function compare(before, after) {
   return diff;
 }
 
-module.exports = compare;
-if (require.main === module) {
+if (typeof module !== 'undefined') module.exports = compare;
+if (typeof module !== 'undefined' && require.main === module) {
+  const fs = require('node:fs');
   try {
     const files = process.argv.slice(2);
     if (files.length !== 2) throw Error('Usage: node compare.js before.json after.json');

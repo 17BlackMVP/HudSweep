@@ -16,10 +16,17 @@ textarea{width:100%;margin:12px 0;font:13px/1.5 monospace;background:#10151c}
 #results button[aria-pressed=true]{border-color:#ffae83}#results small,#error{color:#ffae83}
 label,.muted{font-size:13px;color:#bdcbd9}#error{white-space:pre-wrap}summary{font-weight:600}
 @media(max-width:780px){main{grid-template-columns:1fr}section{padding:14px}}
+.compare{margin-top:16px;font-size:14px;color:#ccdae7}
+#changes:not(:empty){border-top:1px solid #425266;margin-top:12px;padding-top:12px;white-space:pre-line;overflow-wrap:anywhere;color:#72edc7}
+button:disabled{opacity:.5;cursor:default}
 </style>
-<header><strong><b>◩</b> HudSweep</strong><small>LOCAL ONLY / 1.1</small></header>
-<h1>Inspect a HUD layout</h1><p>Check a Roblox screen capture for crowded controls, small tap targets and unsafe edges.</p>
-<nav><div class="row"><button id="sample">Problem demo</button><button id="clean">Fixed demo</button></div><button id="save">Export report ↓</button></nav>
+<header><strong><b>◩</b> HudSweep</strong><small>LOCAL ONLY / 1.2</small></header>
+<h1>Inspect a HUD layout</h1><p>Inspect a Roblox layout for overlaps, small tap targets and unsafe edges. Files stay on this device.</p>
+<nav><div class="row"><button id="sample">Problem demo</button><button id="clean">Fixed demo</button></div><input id="file" type="file" accept=".json,application/json" hidden><button class="primary" id="open">Open JSON</button><button id="save">Export report ↓</button></nav>
+<section class="compare">
+<div class="row"><span id="hint">Pin this layout, then load another to see what changed.</span>
+<div class="row"><button id="pin">Pin baseline</button><button id="clear" hidden>Clear baseline</button></div></div>
+<div id="changes" role="status"></div></section>
 <main><section><div class="row"><small id="meta"></small><span class="muted">Dashed line = safe area</span></div>
 <canvas id="map" width="1400" height="760" aria-label="Scaled control positions. Findings listed separately."></canvas>
 <div class="row"><label>Min target (px) <input type="number" min="1" id="min" value="44"></label><label>Overlap tolerance (px) <input type="number" min="0" id="tol" value="0"></label></div></section>
@@ -28,4 +35,4 @@ label,.muted{font-size:13px;color:#bdcbd9}#error{white-space:pre-wrap}summary{fo
 <textarea id="source" rows="12" aria-label="Layout JSON" spellcheck="false"></textarea>
 <button class="primary" id="run">Inspect layout</button> <span class="muted">Edits apply when inspected.</span></details>
 <div id="error" role="alert"></div>
-<script src="audit.js"></script><script src="ui.js"></script></html>
+<script src="audit.js"></script><script src="compare.js"></script><script src="ui.js"></script></html>

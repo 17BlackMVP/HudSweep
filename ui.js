@@ -13,7 +13,37 @@ const demo = {
 }
 const el = id => document.getElementById(id);
 const canvas = el('map'), ctx = canvas.getContext('2d');
-let report;
+let report, baseline, revision=0;
+function showChanges() {
+  el('clear').hidden=!baseline;
+  el('pin').disabled=!report?.scene.items.length;
+  el('pin').textContent=baseline?'Replace baseline':'Pin baseline';
+  el('hint').textContent=baseline
+    ? 'Pinned '+baseline.width+' × '+baseline.height+' • '+baseline.items.length+' controls. Both layouts use the current thresholds.'
+    : 'Pin this layout, then load another to see what changed.';
+  const output=el('changes');
+  output.textContent='';
+  if (!baseline || !report) return;
+  try {
+    const diff=compare(baseline,report.scene,report.minimum,report.tolerance);
+    report.comparison=diff;
+    const lines=[diff.introduced.length+' new · '+diff.resolved.length+' resolved · '+diff.changed.length+' changed · '+diff.unchanged.length+' unchanged'];
+    for(const [label,ids] of [['Missing controls',diff.missingControls],['Added controls',diff.addedControls]]) {
+      if(ids.length) lines.push(label+' — '+ids.join(', '));
+    }
+    if(diff.missingControls.length) lines.push('A missing control can make a warning disappear. Check removed controls before accepting fixes.');
+    for(const [label,group] of [['New',diff.introduced],['Resolved',diff.resolved],['Changed',diff.changed]]) {
+      for(const entry of group.slice(0,3)) {
+        const f=entry.current || entry;
+        lines.push(label+' · '+f.rule+' · '+f.ids.join(' + ')+' · '+(entry.previous?entry.previous.detail+' → ':'')+f.detail);
+      }
+      if(group.length>3) lines.push('Export the report for all '+group.length+' '+label.toLowerCase()+' findings.');
+    }
+    output.textContent=lines.join('\n');
+  } catch(error) {
+    output.textContent='Cannot compare. '+error.message+'. The current layout can still be inspected.';
+  }
+}
 function draw(selected) {
   const {scene,findings} = report;
   const {width,height,items,inset=[0,0,0,0]} = scene;
@@ -50,6 +80,7 @@ function draw(selected) {
   }
 }
 function inspect() {
+  revision++;
   el('results').replaceChildren();
   el('error').textContent='';
   try {
@@ -84,6 +115,7 @@ function inspect() {
     el('error').textContent=error.message;
     el('panel').open=true;
   }
+  showChanges();
 }
 function loadDemo(fixed) {
   const data=JSON.parse(JSON.stringify(demo));
@@ -105,10 +137,41 @@ el('save').onclick=()=>{
   a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 };
+el('pin').onclick=()=>{
+  if(!report?.scene.items.length) return;
+  baseline=report.scene;
+  showChanges();
+};
+el('clear').onclick=()=>{
+  baseline=null;
+  if(report) delete report.comparison;
+  showChanges();
+};
+el('open').onclick=()=>el('file').click();
+el('file').onchange=async()=>{
+  const file=el('file').files[0];
+  if(!file) return;
+  el('file').value='';
+  const ticket=++revision;
+  try {
+    if(file.size>2*1024*1024) throw Error('Choose a JSON file smaller than 2 MiB.');
+    const data=JSON.parse(await file.text());
+    if(ticket!==revision) return;
+    const scene=data?.scene && Array.isArray(data.findings)?data.scene:data;
+    audit(scene);
+    el('source').value=JSON.stringify(scene,null,2);
+    inspect();
+  } catch(error) {
+    if(ticket===revision) el('error').textContent='File not loaded. '+error.message;
+  }
+};
 loadDemo(false);
 
 // An edited capture must be inspected before its report can be downloaded.
 el('source').oninput=()=>{
+  revision++;
+  report=null;
+  showChanges();
   el('save').disabled=true;
   el('status').textContent='Inspect edits to update';
   el('results').replaceChildren();

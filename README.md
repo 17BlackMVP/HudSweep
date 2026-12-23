@@ -2,6 +2,8 @@
 
 Catch layout regressions in Roblox HUDs before shipping a new screen. Compare real screen snapshots locally or run the same geometry checks in CI. No account, build step or web server required.
 
+![Before and after diagram of the sample HUD showing all three warnings resolved](demo.svg)
+
 ## Try it in a minute
 
 [Download the project ZIP](https://github.com/17BlackMVP/HudSweep/archive/refs/heads/main.zip) and extract it. Open **index.html** in a desktop browser. The demo works offline without Roblox Studio or Node.js.
@@ -12,7 +14,19 @@ Catch layout regressions in Roblox HUDs before shipping a new screen. Compare re
 | Bag | Measures 36 × 36 px | Grows to 46 × 46 px |
 | Dodge and Attack | Overlap by 19 × 55 px | Dodge moves left, leaving a 13 px gap |
 
-Select the overlap to highlight both controls. Choose **Fixed demo** to clear all three findings at the default settings.
+Select the overlap to highlight both controls. Choose **Pin baseline**, then **Fixed demo**. At default settings the comparison shows three resolved findings and no missing controls.
+
+## Compare captures in your browser
+
+Use **Open JSON** for a capture or exported HudSweep report up to 2 MiB. A report loads its scene with the current inspector settings. Pin the first layout and open the second. Use matching viewport dimensions, safe areas and stable control names. Both layouts use the same thresholds. The baseline stays in memory until cleared, replaced or the page closes.
+
+Look for missing controls before counting fixes. A removed button may hide an overlap. **Export report** includes the comparison when available. Review control names from both layouts before sharing.
+
+## Join the project
+
+- [Test the two-button fixture on a phone preset](https://github.com/17BlackMVP/HudSweep/issues/1) with a blank Studio place. No coding required.
+- [Add Escape to clear a highlight](https://github.com/17BlackMVP/HudSweep/issues/2) as a first JavaScript contribution.
+- [Read the contribution guide](CONTRIBUTING.md) for test instructions and privacy precautions.
 
 ### Help test the Studio adapter
 

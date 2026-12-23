@@ -22,7 +22,7 @@ test('demo, selection, export, threshold, error and recovery',async()=>{
     document:{getElementById:id=>dom[id],createElement:element},
     Blob,URL:{createObjectURL:b=>{blob=b;return 'test';}},setTimeout:()=>{}
   });
-  for(const file of ['audit.js','ui.js']) vm.runInContext(fs.readFileSync(file,'utf8'),context);
+  for(const file of ['audit.js','compare.js','ui.js']) vm.runInContext(fs.readFileSync(file,'utf8'),context);
   assert.equal(dom.status.textContent,'3 findings');
   assert.deepEqual(JSON.parse(dom.source.value),require('../demo.json'));
   const btn=dom.results.children[2];

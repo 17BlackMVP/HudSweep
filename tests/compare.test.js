@@ -30,3 +30,8 @@ test('comparison CLI checks both directions and usage',()=>{
   assert.equal(run('fixed.json','demo.json'),1);
   assert.equal(run('demo.json'),2);
 });
+test('both snapshots use the same custom tap size and overlap threshold',()=>{
+  const diff = compare(demo,fixed,35,20);
+  assert.deepEqual(diff.resolved.map(f=>f.rule),['boundary']);
+  assert.equal(diff.unchanged.length,0);
+});
