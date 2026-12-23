@@ -4,9 +4,24 @@ Catch layout regressions in Roblox HUDs before shipping a new screen. Compare re
 
 ## Try it in a minute
 
+[Download the project ZIP](https://github.com/17BlackMVP/HudSweep/archive/refs/heads/main.zip) and extract it. Open **index.html** in a desktop browser. The demo works offline without Roblox Studio or Node.js.
+
+| Demo control | Problem | Fix shown in the second layout |
+| --- | --- | --- |
+| Health | Extends 12 px past the left safe edge | Moves right, inside the safe area |
+| Bag | Measures 36 × 36 px | Grows to 46 × 46 px |
+| Dodge and Attack | Overlap by 19 × 55 px | Dodge moves left, leaving a 13 px gap |
+
+Select the overlap to highlight both controls. Choose **Fixed demo** to clear all three findings at the default settings.
+
+### Help test the Studio adapter
+
+Try the [two-button Studio fixture](#reproduce-an-overlap-in-studio) on a phone preset. Press **F7**, then **K**, then **F7** once the buttons move. Check whether the 8 × 36 px overlap disappears. [Report a mismatch](https://github.com/17BlackMVP/HudSweep/issues/new?template=layout.md) with a minimal example and your device preset. Keep private game files and identifiers out of public reports.
+
+### Make a portable copy
+
 For a single portable file, run `node build.js` from the repository root and open **HudSweep.html** in your browser. It contains the inspector, both example layouts and the MIT licence. Share this file without including any of your own captures.
 
-Open **index.html** from the extracted folder. Select the overlap to highlight Dodge and Attack. Their rectangles share 19 × 55 pixels. The Bag is 36 pixels wide and Health crosses the safe boundary by 12 pixels. Choose **Fixed demo** to see how moving two controls and enlarging the third clears all three findings at the default settings.
 
 ## Capture a Roblox layout
 
