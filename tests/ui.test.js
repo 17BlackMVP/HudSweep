@@ -28,6 +28,14 @@ test('demo, selection, export, threshold, error and recovery',async()=>{
   const btn=dom.results.children[2];
   btn.click();
   assert.equal(btn['aria-pressed'],'true');
+  assert.equal(dom.example.hidden,false);
+  dom.exportCase.click();
+  const example=JSON.parse(await blob.text());
+  assert.deepEqual(example.items.map(x=>x.id),['Control1','Control2']);
+  assert.equal(require('../audit')(example)[0].detail,'19 × 55px');
+  btn.click();
+  assert.equal(dom.example.hidden,true);
+  assert.equal(dom.exportCase.onclick,null);
   dom.save.click();
   assert.equal(JSON.parse(await blob.text()).findings.length,3);
   dom.clean.click();
@@ -58,4 +66,20 @@ test('standalone inspector loads offline and prevents stale exports',()=>{
   dom.run.click();
   assert.equal(dom.save.disabled,false);
   assert.equal(dom.status.textContent,'0 findings');
+});
+
+test('export allowlist removes metadata and unrelated controls for every rule',()=>{
+  const demo=structuredClone(require('../demo.json'));
+  demo.notes='do not include';
+  demo.items.forEach(a=>{a.label='do not include';});
+  const makeExample=require('../audit').exampleScene;
+  const audit=require('../audit');
+  for(const f of audit(demo)){
+    const example=JSON.parse(JSON.stringify(makeExample(demo,f)));
+    assert.deepEqual(Object.keys(example).sort(),['height','inset','items','width']);
+    assert.equal(example.items.length,f.ids.length);
+    assert.ok(!JSON.stringify(example).includes('do not include'));
+    assert.ok(example.items.every((a,i)=>a.id==='Control'+(i+1)));
+    assert.ok(audit(example).some(x=>x.rule===f.rule && x.detail===f.detail));
+  }
 });

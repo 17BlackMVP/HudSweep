@@ -79,7 +79,13 @@ function draw(selected) {
     ctx.restore();
   }
 }
+function resetExample() {
+  el('example').hidden=true;
+  el('exportCase').onclick=null;
+}
+
 function inspect() {
+  resetExample();
   revision++;
   el('results').replaceChildren();
   el('error').textContent='';
@@ -96,10 +102,16 @@ function inspect() {
       const btn=document.createElement('button'), tag=document.createElement('small');
       tag.textContent=f.rule.toUpperCase();
       btn.append(tag,document.createElement('br'),f.ids.join(' + '),document.createElement('br'),f.detail);
+      btn.setAttribute('aria-pressed','false');
       btn.onclick=()=>{
         const active=btn.getAttribute('aria-pressed')==='true';
         for (const other of el('results').children) other.setAttribute('aria-pressed','false');
         btn.setAttribute('aria-pressed',String(!active));
+        resetExample();
+        if(!active) {
+          el('example').hidden=false;
+          el('exportCase').onclick=()=>downloadJSON(exampleScene(scene,f),'hudsweep-example.json');
+        }
         draw(active?null:f);
       };
       el('results').append(btn);
@@ -130,13 +142,14 @@ function loadDemo(fixed) {
 el('sample').onclick=()=>loadDemo(false);
 el('clean').onclick=()=>loadDemo(true);
 el('min').onchange=el('tol').onchange=el('run').onclick=inspect;
-el('save').onclick=()=>{
+el('save').onclick=()=>downloadJSON(report,'hudsweep-report.json');
+function downloadJSON(data,filename) {
   const a=document.createElement('a');
-  a.href=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));
-  a.download='hudsweep-report.json';
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+  a.download=filename;
   a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href),1000);
-};
+}
 el('pin').onclick=()=>{
   if(!report?.scene.items.length) return;
   baseline=report.scene;
@@ -169,6 +182,7 @@ loadDemo(false);
 
 // An edited capture must be inspected before its report can be downloaded.
 el('source').oninput=()=>{
+  resetExample();
   revision++;
   report=null;
   showChanges();

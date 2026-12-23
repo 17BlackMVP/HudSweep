@@ -37,4 +37,17 @@ function audit(scene, minimum = 44, tolerance = 0) {
   });
   return findings;
 }
-if (typeof module !== 'undefined') module.exports = audit;
+// Construct a new scene from allowed fields only. Never copy extra metadata,
+// report details, the baseline or the original control names into examples.
+function exampleScene(scene, finding) {
+  const {width,height,inset} = scene;
+  const items=scene.items.filter(a=>finding.ids.includes(a.id)).map(
+    ({x,y,w,h,touch},i)=>({id:'Control'+(i+1),x,y,w,h,touch})
+  );
+  return {width,height,inset,items};
+}
+
+if (typeof module !== 'undefined') {
+  module.exports = audit;
+  module.exports.exampleScene = exampleScene;
+}

@@ -14,12 +14,18 @@ with sync_playwright() as p:
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         page.locator("#results button").last.click()
         assert page.locator("[aria-pressed=true]").count() == 1
+        with page.expect_download() as example:
+            page.click("#exportCase")
+        scene = json.loads(example.value.path().read_text())
+        assert [a["id"] for a in scene["items"]] == ["Control1", "Control2"]
+        assert "Dodge" not in json.dumps(scene)
         with page.expect_download() as result:
             page.click("#save")
         assert len(json.loads(result.value.path().read_text())["findings"]) == 3
         page.click("#pin")
         page.click("#clean")
         assert "3 resolved" in page.inner_text("#changes")
+        assert page.is_hidden("#exportCase")
         with page.expect_download() as compared:
             page.click("#save")
         exported = compared.value.path()

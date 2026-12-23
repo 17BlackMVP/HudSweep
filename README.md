@@ -22,6 +22,12 @@ Use **Open JSON** for a capture or exported HudSweep report up to 2 MiB. A repor
 
 Look for missing controls before counting fixes. A removed button may hide an overlap. **Export report** includes the comparison when available. Review control names from both layouts before sharing.
 
+## Report a layout problem without sharing your game
+
+Select a finding and choose **Save example without names**. HudSweep writes a local JSON capture containing the viewport, optional safe-area insets and only the selected controls. The export replaces names with Control1 and Control2, where applicable. It omits custom metadata, the baseline and unrelated controls.
+
+Open the example in HudSweep to check it reproduces the finding. The geometry is still visible. Review it before sharing and include any custom thresholds in your [issue](https://github.com/17BlackMVP/HudSweep/issues/new?template=layout.md). The normal **Export report** button still saves the full capture, including names.
+
 ## Join the project
 
 - [Test the two-button fixture on a phone preset](https://github.com/17BlackMVP/HudSweep/issues/1) with a blank Studio place. No coding required.

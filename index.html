@@ -30,7 +30,12 @@ button:disabled{opacity:.5;cursor:default}
 <main><section><div class="row"><small id="meta"></small><span class="muted">Dashed line = safe area</span></div>
 <canvas id="map" width="1400" height="760" aria-label="Scaled control positions. Findings listed separately."></canvas>
 <div class="row"><label>Min target (px) <input type="number" min="1" id="min" value="44"></label><label>Overlap tolerance (px) <input type="number" min="0" id="tol" value="0"></label></div></section>
-<section><strong id="status" aria-live="polite"></strong><div id="results"></div></section></main>
+<section><strong id="status" aria-live="polite"></strong><div id="results"></div>
+<div id="example" hidden>
+<button id="exportCase">Save example without names</button>
+<div class="muted">Only the highlighted controls, viewport and insets are saved. Review the geometry before sharing.</div>
+</div>
+</section></main>
 <details id="panel"><summary>Paste or edit capture JSON</summary>
 <textarea id="source" rows="12" aria-label="Layout JSON" spellcheck="false"></textarea>
 <button class="primary" id="run">Inspect layout</button> <span class="muted">Edits apply when inspected.</span></details>
