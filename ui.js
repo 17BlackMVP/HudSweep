@@ -149,14 +149,34 @@ el('filter').oninput=()=>renderPage(0);
 el('prev').onclick=()=>changePage(-1);
 el('next').onclick=()=>changePage(1);
 
+// A copied Studio line may include a timestamp and a client/source label.
+// Never pick a capture out of a multi-line log or discard arbitrary trailing text.
+function readCapture(text) {
+  try {
+    return {scene:JSON.parse(text),fromOutput:false};
+  } catch {
+    const line=text.trim();
+    const start=line.indexOf('{'), end=line.lastIndexOf('}');
+    const time=line.slice(0,start).trim(), source=line.slice(end+1).trim();
+    if (start>=0 && end>start && !/[\r\n]/.test(line) && (time || source) &&
+        (!time || /^\d{2}:\d{2}:\d{2}(?:\.\d{3})?$/.test(time)) &&
+        (!source || /^-\s*Client(?:\s*-\s*[^{}]+:\d+)?$/.test(source))) {
+      const scene=JSON.parse(line.slice(start,end+1));
+      return {scene,fromOutput:true};
+    }
+    throw Error('Paste one complete capture as JSON or a single Studio Output line.');
+  }
+}
+
 function inspect() {
   clearResults();
   revision++;
   el('error').textContent='';
   try {
-    const scene=JSON.parse(el('source').value);
+    const {scene,fromOutput}=readCapture(el('source').value);
     const minimum=Number(el('min').value), tolerance=Number(el('tol').value);
     const findings=audit(scene,minimum,tolerance);
+    if (fromOutput) el('source').value=JSON.stringify(scene,null,2);
     report={scene,minimum,tolerance,findings};
     el('save').disabled=false;
     el('meta').textContent=scene.width+' × '+scene.height+'  /  '+scene.items.length+' CONTROLS';

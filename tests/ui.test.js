@@ -129,3 +129,37 @@ test('all 105 overlaps are reachable, and filtering leaves the full report intac
   assert.equal(dom.tools.hidden,true);
   assert.equal(dom.results.textContent,'All measured controls passed.');
 });
+
+test('one Studio Output line loads without exporting log metadata',async()=>{
+  const {dom,download}=loadInspector();
+  const scene=structuredClone(require('../demo.json'));
+  scene.items[0].id='Health } - Client - {';
+  const json=JSON.stringify(scene);
+  const time='19:34:10.725  ', source='  -  Client - TestCapture:42';
+  for (const line of [time+json+source, time+json, json+source, json+'  -  Client']) {
+    dom.source.value='  '+line+'\r\n';
+    dom.source.oninput();
+    dom.run.click();
+    assert.equal(dom.status.textContent,'3 findings');
+    assert.deepEqual(JSON.parse(dom.source.value),scene);
+    dom.save.click();
+    const report=await download();
+    assert.deepEqual(report.scene,scene);
+    assert.doesNotMatch(JSON.stringify(report),/TestCapture|19:34:10/);
+  }
+});
+
+test('mixed, truncated and ambiguous Output stays editable with exports disabled',()=>{
+  const {dom}=loadInspector();
+  const json=JSON.stringify(require('../demo.json'));
+  for (const text of ['log '+json, json+'\n'+json, json+' - Client - '+json,
+    '19:34:10.725  '+json.slice(0,-1), json+' unexpected', '19:34:10.725  {} - Client']) {
+    dom.source.value=text;
+    dom.source.oninput();
+    dom.run.click();
+    assert.equal(dom.source.value,text);
+    assert.equal(dom.save.disabled,true);
+    assert.equal(dom.results.children.length,0);
+    assert.equal(dom.status.textContent,'Invalid capture');
+  }
+});

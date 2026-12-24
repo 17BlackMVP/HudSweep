@@ -48,9 +48,11 @@ For a single portable file, run `node build.js` from the repository root and ope
 ## Capture a Roblox layout
 
 1. In a local test copy of your place, create a LocalScript under StarterPlayer → StarterPlayerScripts. Paste the contents of studio/Capture.client.luau. Remove it before publishing. The script also checks for Studio at runtime.
-2. Start Play with the desired device emulator setting. Show the menu or HUD, wait for transitions to finish, focus the viewport and press F7. Use the client Output window. Copy just the JSON object without timestamps. If output is truncated, narrow your selection.
-3. Expand **Paste or edit capture JSON**, paste and press **Inspect layout**. Select a finding to isolate the controls. Export creates a local report containing the last inspected scene and settings. For CLI use save the original capture as JSON.
+2. Start Play with the desired device emulator setting. Show the menu or HUD, wait for transitions to finish, focus the viewport and press F7. Use the client Output window. Copy the single line containing the capture. If the output is truncated, narrow your selection.
+3. Expand **Paste capture JSON or one Studio Output line**, paste and press **Inspect layout**. Select a finding to isolate the controls. Export creates a local report containing the last inspected scene and settings. For CLI use save the original capture as JSON.
 4. Repeat on your smallest landscape phone, a portrait phone if supported, a tablet and desktop. Capture each state separately. After changing a layout, recapture at the same viewport and compare results.
+
+You can paste the whole client line, including a timestamp such as `19:34:10.725` and a suffix such as `- Client - Capture:42`. HudSweep removes those labels after a successful inspection. For other formats, copy just the JSON object. Paste one capture at a time and keep logs private. The inspector retains control names in standard reports.
 
 The Studio adapter is experimental and awaits Studio validation. It includes visible GuiButtons inside enabled ScreenGuis. Add a boolean HudSweep attribute set to true on other objects such as a health bar to include them. Set it to false on individual decorative or intentionally layered controls to omit them. Duplicate names receive a numeric suffix. Names can contain private data. Review before sharing. The adapter prints geometry and control names locally, without sending anything over the network.
 
@@ -101,4 +103,4 @@ In a blank Studio place add both scripts from the studio folder as separate Loca
 | Initial | 36 × 36 at x=60 | 48 × 48 at x=88 | Small Tap and an 8 × 36 overlap |
 | After K | 48 × 48 at x=60 | 48 × 48 at x=120 | None |
 
-These are predicted results from the geometry. The Studio fixture still needs verification in the emulator. If you see different results, open a layout issue using only the two anonymised controls. Remove both scripts after the test.
+These are predicted results from the geometry. The Studio fixture still needs verification in the emulator. [Share your measurements on the fixture issue](https://github.com/17BlackMVP/HudSweep/issues/1), including the Studio version, device preset, viewport and inset settings. If you see different results, include only the two anonymised controls. Remove both scripts after the test.
