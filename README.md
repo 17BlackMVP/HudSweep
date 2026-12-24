@@ -20,6 +20,8 @@ Select the overlap to highlight both controls. Choose **Pin baseline**, then **F
 
 Use **Open JSON** for a capture or exported HudSweep report up to 2 MiB. A report loads its scene with the current inspector settings. Pin the first layout and open the second. Use matching viewport dimensions, safe areas and stable control names. Both layouts use the same thresholds. The baseline stays in memory until cleared, replaced or the page closes.
 
+Search by control name or rule (for example, `Dodge` or `overlap`). Search covers every finding, with 50 results per page. **Export report** includes all findings even when a filter is active. Select a finding to highlight its controls. Press **Escape** outside a text or number field to clear the highlight.
+
 Look for missing controls before counting fixes. A removed button may hide an overlap. **Export report** includes the comparison when available. Review control names from both layouts before sharing.
 
 ## Report a layout problem without sharing your game
@@ -31,7 +33,7 @@ Open the example in HudSweep to check it reproduces the finding. The geometry is
 ## Join the project
 
 - [Test the two-button fixture on a phone preset](https://github.com/17BlackMVP/HudSweep/issues/1) with a blank Studio place. No coding required.
-- [Add Escape to clear a highlight](https://github.com/17BlackMVP/HudSweep/issues/2) as a first JavaScript contribution.
+- [Add a Reset thresholds button](https://github.com/17BlackMVP/HudSweep/issues/4) as a first JavaScript contribution. You can test it with the built-in demo.
 - [Read the contribution guide](CONTRIBUTING.md) for test instructions and privacy precautions.
 
 ### Help test the Studio adapter

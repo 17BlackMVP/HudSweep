@@ -84,10 +84,74 @@ function resetExample() {
   el('exportCase').onclick=null;
 }
 
-function inspect() {
+const pageSize=50;
+let currentPage=0;
+
+function clearResults() {
   resetExample();
-  revision++;
   el('results').replaceChildren();
+  el('tools').hidden=true;
+  el('paging').hidden=true;
+  el('range').textContent='';
+  el('filter').value='';
+}
+
+function renderPage(page) {
+  if (!report) return;
+  const {scene,findings}=report;
+  const query=el('filter').value.trim().toLowerCase();
+  const matches=query ? findings.filter(f=>f.rule.includes(query) ||
+    f.ids.some(id=>id.toLowerCase().includes(query))) : findings;
+  const last=Math.max(0,Math.ceil(matches.length/pageSize)-1);
+  currentPage=Math.max(0,Math.min(last,page));
+  const start=currentPage*pageSize;
+  const end=Math.min(start+pageSize,matches.length);
+  resetExample();
+  el('tools').hidden=!findings.length;
+  el('range').textContent=matches.length
+    ? (start+1)+'–'+end+' of '+matches.length+(query?' matching':'')
+    : findings.length ? 'No matches. Clear the search to see all findings.' : '';
+  el('paging').hidden=last===0;
+  el('prev').disabled=currentPage===0;
+  el('next').disabled=currentPage===last;
+  el('results').replaceChildren();
+  el('results').scrollTop=0;
+  if (!findings.length && scene.items.length) {
+    el('results').textContent='All measured controls passed.';
+  }
+  for (const f of matches.slice(start,end)) {
+    const btn=document.createElement('button'), tag=document.createElement('small');
+    tag.textContent=f.rule.toUpperCase();
+    btn.append(tag,document.createElement('br'),f.ids.join(' + '),document.createElement('br'),f.detail);
+    btn.setAttribute('aria-pressed','false');
+    btn.onclick=()=>{
+      const active=btn.getAttribute('aria-pressed')==='true';
+      for (const other of el('results').children) other.setAttribute('aria-pressed','false');
+      btn.setAttribute('aria-pressed',String(!active));
+      resetExample();
+      if(!active) {
+        el('example').hidden=false;
+        el('exportCase').onclick=()=>downloadJSON(exampleScene(scene,f),'hudsweep-example.json');
+      }
+      draw(active?null:f);
+    };
+    el('results').append(btn);
+  }
+  draw();
+}
+
+function changePage(delta) {
+  renderPage(currentPage+delta);
+  el('results').children[0]?.focus();
+}
+
+el('filter').oninput=()=>renderPage(0);
+el('prev').onclick=()=>changePage(-1);
+el('next').onclick=()=>changePage(1);
+
+function inspect() {
+  clearResults();
+  revision++;
   el('error').textContent='';
   try {
     const scene=JSON.parse(el('source').value);
@@ -96,30 +160,11 @@ function inspect() {
     report={scene,minimum,tolerance,findings};
     el('save').disabled=false;
     el('meta').textContent=scene.width+' × '+scene.height+'  /  '+scene.items.length+' CONTROLS';
-    el('status').textContent=!scene.items.length?'Empty capture':findings.length+' findings';
-    if (scene.items.length && !findings.length) el('results').textContent='All measured controls passed.';
-    for (const f of findings.slice(0,100)) {
-      const btn=document.createElement('button'), tag=document.createElement('small');
-      tag.textContent=f.rule.toUpperCase();
-      btn.append(tag,document.createElement('br'),f.ids.join(' + '),document.createElement('br'),f.detail);
-      btn.setAttribute('aria-pressed','false');
-      btn.onclick=()=>{
-        const active=btn.getAttribute('aria-pressed')==='true';
-        for (const other of el('results').children) other.setAttribute('aria-pressed','false');
-        btn.setAttribute('aria-pressed',String(!active));
-        resetExample();
-        if(!active) {
-          el('example').hidden=false;
-          el('exportCase').onclick=()=>downloadJSON(exampleScene(scene,f),'hudsweep-example.json');
-        }
-        draw(active?null:f);
-      };
-      el('results').append(btn);
-    }
-    if (findings.length>100) el('results').append('Showing first 100. Export for the full list.');
-    draw();
+    el('status').textContent=!scene.items.length?'Empty capture':findings.length+(findings.length===1?' finding':' findings');
+    renderPage(0);
   } catch(error) {
     report=null;
+    clearResults();
     canvas.width=canvas.width;
     el('meta').textContent='';
     el('status').textContent='Invalid capture';
@@ -144,7 +189,11 @@ el('clean').onclick=()=>loadDemo(true);
 document.onkeydown=event=>{
   if(event.key!=='Escape' || event.defaultPrevented || event.target.tagName==='INPUT' || event.target.tagName==='TEXTAREA') return;
   const selected=Array.from(el('results').children).find(btn=>btn.getAttribute('aria-pressed')==='true');
-  if(selected) selected.click();
+  if(selected) {
+    const returnFocus=event.target===el('exportCase');
+    selected.click();
+    if(returnFocus) selected.focus();
+  }
 };
 el('min').onchange=el('tol').onchange=el('run').onclick=inspect;
 el('save').onclick=()=>downloadJSON(report,'hudsweep-report.json');
@@ -187,13 +236,12 @@ loadDemo(false);
 
 // An edited capture must be inspected before its report can be downloaded.
 el('source').oninput=()=>{
-  resetExample();
+  clearResults();
   revision++;
   report=null;
   showChanges();
   el('save').disabled=true;
   el('status').textContent='Inspect edits to update';
-  el('results').replaceChildren();
   el('meta').textContent='';
   el('error').textContent='';
   canvas.width=canvas.width;

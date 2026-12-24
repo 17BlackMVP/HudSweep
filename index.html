@@ -19,8 +19,15 @@ label,.muted{font-size:13px;color:#bdcbd9}#error{white-space:pre-wrap}summary{fo
 .compare{margin-top:16px;font-size:14px;color:#ccdae7}
 #changes:not(:empty){border-top:1px solid #425266;margin-top:12px;padding-top:12px;white-space:pre-line;overflow-wrap:anywhere;color:#72edc7}
 button:disabled{opacity:.5;cursor:default}
+#filter{display:block;width:100%;margin:5px 0 12px}
+#tools{margin-top:10px}
+#paging{gap:6px;margin-top:10px}
+#paging button{padding:7px 9px;font-size:14px}
+#range{display:block;color:#bdcbd9;font-size:13px}
+#example{margin-top:12px}
+[hidden]{display:none!important}
 </style>
-<header><strong><b>◩</b> HudSweep</strong><small>LOCAL ONLY / 1.2</small></header>
+<header><strong><b>◩</b> HudSweep</strong><small>LOCAL ONLY / 1.3</small></header>
 <h1>Inspect a HUD layout</h1><p>Inspect a Roblox layout for overlaps, small tap targets and unsafe edges. Files stay on this device.</p>
 <nav><div class="row"><button id="sample">Problem demo</button><button id="clean">Fixed demo</button></div><input id="file" type="file" accept=".json,application/json" hidden><button class="primary" id="open">Open JSON</button><button id="save">Export report ↓</button></nav>
 <section class="compare">
@@ -30,7 +37,16 @@ button:disabled{opacity:.5;cursor:default}
 <main><section><div class="row"><small id="meta"></small><span class="muted">Dashed line = safe area</span></div>
 <canvas id="map" width="1400" height="760" aria-label="Scaled control positions. Findings listed separately."></canvas>
 <div class="row"><label>Min target (px) <input type="number" min="1" id="min" value="44"></label><label>Overlap tolerance (px) <input type="number" min="0" id="tol" value="0"></label></div></section>
-<section><strong id="status" aria-live="polite"></strong><div id="results"></div>
+<section><strong id="status" aria-live="polite"></strong><div id="tools" hidden>
+<label for="filter">Find by control name or rule</label>
+<input type="search" id="filter" autocomplete="off" placeholder="e.g. Dodge or overlap" aria-controls="results">
+<span id="range" role="status"></span>
+</div>
+<div id="results"></div>
+<div class="row" id="paging" hidden>
+<button id="prev" aria-controls="results">Previous</button>
+<button id="next" aria-controls="results">Next</button>
+</div>
 <div id="example" hidden>
 <button id="exportCase">Save example without names</button>
 <div class="muted">Only the highlighted controls, viewport and insets are saved. Review the geometry before sharing.</div>

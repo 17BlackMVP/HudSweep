@@ -9,10 +9,11 @@ function element() {
     replaceChildren(){this.children=[];this.textContent='';},
     setAttribute(k,v){this[k]=v;},getAttribute(k){return this[k];},
     getContext(){return new Proxy({}, {get:()=>()=>{}});},
+    focus(){this.focused=true;},
     click(){this.onclick?.();}
   };
 }
-test('demo, selection, export, threshold, error and recovery',async()=>{
+function loadInspector() {
   const html=fs.readFileSync('index.html','utf8');
   const dom = Object.fromEntries([...html.matchAll(/id="(\w+)"/g)].map(m=>[m[1],element()]));
   dom.min.value='44';
@@ -23,6 +24,10 @@ test('demo, selection, export, threshold, error and recovery',async()=>{
     Blob,URL:{createObjectURL:b=>{blob=b;return 'test';}},setTimeout:()=>{}
   });
   for(const file of ['audit.js','compare.js','ui.js']) vm.runInContext(fs.readFileSync(file,'utf8'),context);
+  return {dom,download:async()=>JSON.parse(await blob.text())};
+}
+test('demo, selection, export, threshold, error and recovery',async()=>{
+  const {dom,download}=loadInspector();
   assert.equal(dom.status.textContent,'3 findings');
   assert.deepEqual(JSON.parse(dom.source.value),require('../demo.json'));
   const btn=dom.results.children[2];
@@ -30,19 +35,19 @@ test('demo, selection, export, threshold, error and recovery',async()=>{
   assert.equal(btn['aria-pressed'],'true');
   assert.equal(dom.example.hidden,false);
   dom.exportCase.click();
-  const example=JSON.parse(await blob.text());
+  const example=await download();
   assert.deepEqual(example.items.map(x=>x.id),['Control1','Control2']);
   assert.equal(require('../audit')(example)[0].detail,'19 × 55px');
   btn.click();
   assert.equal(dom.example.hidden,true);
   assert.equal(dom.exportCase.onclick,null);
   dom.save.click();
-  assert.equal(JSON.parse(await blob.text()).findings.length,3);
+  assert.equal((await download()).findings.length,3);
   dom.clean.click();
   assert.equal(dom.status.textContent,'0 findings');
   dom.min.value='48';
   dom.min.onchange();
-  assert.equal(dom.status.textContent,'1 findings');
+  assert.equal(dom.status.textContent,'1 finding');
   dom.source.value='{';
   dom.run.click();
   assert.equal(dom.save.disabled,true);
@@ -82,4 +87,45 @@ test('export allowlist removes metadata and unrelated controls for every rule',(
     assert.ok(example.items.every((a,i)=>a.id==='Control'+(i+1)));
     assert.ok(audit(example).some(x=>x.rule===f.rule && x.detail===f.detail));
   }
+});
+
+test('all 105 overlaps are reachable, and filtering leaves the full report intact',async()=>{
+  const {dom,download}=loadInspector();
+  const items=Array.from({length:15},(_,i)=>({
+    id:'Pad'+String(i).padStart(2,'0'),x:20,y:20,w:50,h:50,touch:true
+  }));
+  dom.source.value=JSON.stringify({width:320,height:240,items});
+  dom.run.click();
+  assert.equal(dom.prev.disabled,true);
+  const names=()=>dom.results.children.map(btn=>btn.children[2]);
+  const all=names();
+  assert.equal(all.length,50);
+  dom.next.click();
+  assert.equal(dom.range.textContent,'51–100 of 105');
+  all.push(...names());
+  dom.next.click();
+  assert.equal(dom.next.disabled,true);
+  assert.equal(dom.results.children[0].focused,true);
+  all.push(...names());
+  assert.equal(new Set(all).size,105);
+  assert.equal(all.at(-1),'Pad13 + Pad14');
+  dom.prev.click();
+  dom.results.children[0].click();
+  const search=value=>{dom.filter.value=value;dom.filter.oninput();};
+  search(' pAD14 ');
+  assert.equal(dom.example.hidden,true);
+  assert.equal(dom.paging.hidden,true);
+  assert.deepEqual(names(),all.filter(pair=>pair.includes('Pad14')));
+  search('target');
+  assert.match(dom.range.textContent,/No matches/);
+  assert.equal(dom.status.textContent,'105 findings');
+  assert.equal(dom.results.children.length,0);
+  dom.save.click();
+  assert.deepEqual((await download()).findings.map(f=>f.ids.join(' + ')),all);
+  search('OvErLaP');
+  assert.equal(dom.range.textContent,'1–50 of 105 matching');
+  dom.clean.click();
+  assert.equal(dom.filter.value,'');
+  assert.equal(dom.tools.hidden,true);
+  assert.equal(dom.results.textContent,'All measured controls passed.');
 });

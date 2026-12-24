@@ -57,6 +57,39 @@ with sync_playwright() as p:
         assert page.is_disabled("#save")
         page.click("#sample")
         assert page.inner_text("#status") == "3 findings"
+        buttons = page.locator("#results button")
+        buttons.last.click()
+        page.focus("#exportCase")
+        page.keyboard.press("Escape")
+        assert page.is_hidden("#exportCase")
+        assert buttons.last.evaluate("node => node === document.activeElement")
+
+        dense = {"width": 320, "height": 240, "items": [
+            {"id": f"Pad{i:02}", "x": 20, "y": 20, "w": 50, "h": 50} for i in range(15)
+        ]}
+        page.set_input_files("#file", {"name": "dense.json", "mimeType": "application/json",
+                                       "buffer": json.dumps(dense).encode()})
+        page.wait_for_function("document.querySelector('#status').textContent === '105 findings'")
+        assert buttons.count() == 50 and page.is_disabled("#prev")
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        page.click("#next")
+        page.click("#next")
+        assert page.inner_text("#range") == "101–105 of 105"
+        assert buttons.count() == 5 and page.is_disabled("#next")
+        assert buttons.first.evaluate("node => node === document.activeElement")
+        assert "Pad13 + Pad14" in buttons.last.inner_text()
+        buttons.last.click()
+        assert page.is_visible("#exportCase")
+        page.fill("#filter", "pAD14")
+        assert page.is_hidden("#exportCase") and buttons.count() == 14
+        page.fill("#filter", "missing")
+        assert "No matches" in page.inner_text("#range")
+        assert page.inner_text("#status") == "105 findings"
+        with page.expect_download() as full:
+            page.click("#save")
+        assert len(json.loads(full.value.path().read_text())["findings"]) == 105
+        page.fill("#filter", "")
+        assert page.inner_text("#range") == "1–50 of 105"
         assert not errors, errors
         print(width, "passed")
     browser.close()
