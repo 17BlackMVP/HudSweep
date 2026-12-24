@@ -141,6 +141,11 @@ function loadDemo(fixed) {
 }
 el('sample').onclick=()=>loadDemo(false);
 el('clean').onclick=()=>loadDemo(true);
+document.onkeydown=event=>{
+  if(event.key!=='Escape' || event.defaultPrevented || event.target.tagName==='INPUT' || event.target.tagName==='TEXTAREA') return;
+  const selected=Array.from(el('results').children).find(btn=>btn.getAttribute('aria-pressed')==='true');
+  if(selected) selected.click();
+};
 el('min').onchange=el('tol').onchange=el('run').onclick=inspect;
 el('save').onclick=()=>downloadJSON(report,'hudsweep-report.json');
 function downloadJSON(data,filename) {
