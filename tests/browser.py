@@ -14,6 +14,17 @@ with sync_playwright() as p:
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         page.locator("#results button").last.click()
         assert page.locator("[aria-pressed=true]").count() == 1
+        page.locator("#min").focus()
+        page.keyboard.press("Escape")
+        assert page.locator("[aria-pressed=true]").count() == 1
+        page.locator("#results button").last.focus()
+        page.keyboard.press("Escape")
+        assert page.locator("[aria-pressed=true]").count() == 0
+        assert page.locator("#results button").count() == 3
+        assert page.inner_text("#status") == "3 findings"
+        assert page.is_hidden("#exportCase")
+        assert page.locator("#results button").last.evaluate("node => node === document.activeElement")
+        page.locator("#results button").last.click()
         with page.expect_download() as example:
             page.click("#exportCase")
         scene = json.loads(example.value.path().read_text())
