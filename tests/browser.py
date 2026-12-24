@@ -52,7 +52,12 @@ with sync_playwright() as p:
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         assert page.inner_text("#status") == "0 findings"
         page.click("summary")
+        page.fill("#source", exported.read_text())
+        page.click("#run")
+        assert page.inner_text("#status") == "0 findings"
+        assert page.inner_text("#changes") == ""
         capture = json.loads(page.input_value("#source"))
+        assert capture == json.loads(exported.read_text())["scene"]
         line = "19:34:10.725  " + json.dumps(capture) + "  -  Client - Capture:42"
         page.fill("#source", line)
         page.click("#run")

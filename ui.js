@@ -173,10 +173,11 @@ function inspect() {
   revision++;
   el('error').textContent='';
   try {
-    const {scene,fromOutput}=readCapture(el('source').value);
+    const {scene:data,fromOutput}=readCapture(el('source').value);
+    const scene=captureScene(data);
     const minimum=Number(el('min').value), tolerance=Number(el('tol').value);
     const findings=audit(scene,minimum,tolerance);
-    if (fromOutput) el('source').value=JSON.stringify(scene,null,2);
+    if (fromOutput || scene!==data) el('source').value=JSON.stringify(scene,null,2);
     report={scene,minimum,tolerance,findings};
     el('save').disabled=false;
     el('meta').textContent=scene.width+' × '+scene.height+'  /  '+scene.items.length+' CONTROLS';
@@ -244,7 +245,7 @@ el('file').onchange=async()=>{
     if(file.size>2*1024*1024) throw Error('Choose a JSON file smaller than 2 MiB.');
     const data=JSON.parse(await file.text());
     if(ticket!==revision) return;
-    const scene=data?.scene && Array.isArray(data.findings)?data.scene:data;
+    const scene=captureScene(data);
     audit(scene);
     el('source').value=JSON.stringify(scene,null,2);
     inspect();

@@ -6,7 +6,7 @@ try {
   const paths = process.argv.slice(2);
   if (!paths.length) throw Error('Usage: node cli.js capture.json [more.json ...]');
   const reports = paths.map(file => {
-    const scene = JSON.parse(fs.readFileSync(file,'utf8'));
+    const scene = audit.captureScene(JSON.parse(fs.readFileSync(file,'utf8')));
     return {file, controls:scene.items?.length, findings:audit(scene)};
   });
   console.log(JSON.stringify(reports,null,2));

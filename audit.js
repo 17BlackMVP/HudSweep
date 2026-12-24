@@ -37,6 +37,13 @@ function audit(scene, minimum = 44, tolerance = 0) {
   });
   return findings;
 }
+// Use only the geometry from browser reports. Recompute findings on every import.
+// A raw capture may contain extra fields, so its top-level items take precedence.
+function captureScene(data) {
+  return data?.scene && !Object.hasOwn(data,'items') && Array.isArray(data.findings)
+    ? data.scene : data;
+}
+
 // Construct a new scene from allowed fields only. Never copy extra metadata,
 // report details, the baseline or the original control names into examples.
 function exampleScene(scene, finding) {
@@ -49,5 +56,6 @@ function exampleScene(scene, finding) {
 
 if (typeof module !== 'undefined') {
   module.exports = audit;
+  module.exports.captureScene = captureScene;
   module.exports.exampleScene = exampleScene;
 }

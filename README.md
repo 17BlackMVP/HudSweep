@@ -34,6 +34,7 @@ Open the example in HudSweep to check it reproduces the finding. The geometry is
 
 - [Test the two-button fixture on a phone preset](https://github.com/17BlackMVP/HudSweep/issues/1) with a blank Studio place. No coding required.
 - [Add a Reset thresholds button](https://github.com/17BlackMVP/HudSweep/issues/4) as a first JavaScript contribution. You can test it with the built-in demo.
+- [Keep same-named buttons identifiable across captures](https://github.com/17BlackMVP/HudSweep/issues/5) if you work with Luau in Roblox Studio. The issue includes a two-button example.
 - [Read the contribution guide](CONTRIBUTING.md) for test instructions and privacy precautions.
 
 ### Help test the Studio adapter
@@ -49,7 +50,7 @@ For a single portable file, run `node build.js` from the repository root and ope
 
 1. In a local test copy of your place, create a LocalScript under StarterPlayer → StarterPlayerScripts. Paste the contents of studio/Capture.client.luau. Remove it before publishing. The script also checks for Studio at runtime.
 2. Start Play with the desired device emulator setting. Show the menu or HUD, wait for transitions to finish, focus the viewport and press F7. Use the client Output window. Copy the single line containing the capture. If the output is truncated, narrow your selection.
-3. Expand **Paste capture JSON or one Studio Output line**, paste and press **Inspect layout**. Select a finding to isolate the controls. Export creates a local report containing the last inspected scene and settings. For CLI use save the original capture as JSON.
+3. Expand **Paste a capture, report or Studio Output line**, paste and press **Inspect layout**. Select a finding to isolate the controls. Export creates a local report containing the last inspected scene and settings. The command-line tools accept the original capture JSON or an exported browser report.
 4. Repeat on your smallest landscape phone, a portrait phone if supported, a tablet and desktop. Capture each state separately. After changing a layout, recapture at the same viewport and compare results.
 
 You can paste the whole client line, including a timestamp such as `19:34:10.725` and a suffix such as `- Client - Capture:42`. HudSweep removes those labels after a successful inspection. For other formats, copy just the JSON object. Paste one capture at a time and keep logs private. The inspector retains control names in standard reports.
@@ -73,6 +74,8 @@ Use Node.js 22+ from the project root. No npm install required.
     node --test
     node cli.js tests/pass.json
     node cli.js demo.json tests/pass.json
+
+Both commands accept a mix of raw captures and browser reports. For example, export the problem demo, save it in the project folder as `hudsweep-report.json` and run `node compare.js hudsweep-report.json fixed.json`. Expect three resolved findings. The CLI checks the geometry again using the defaults (44 px minimum, 0 px tolerance). The browser uses your current settings when you paste or open a report. Neither imports saved findings or a previous comparison.
 
 The CLI prints JSON with default thresholds. Exit 0 means clean, 1 means findings or empty capture, 2 means input error. The last example deliberately exits 1. In your project, run the CLI against newly captured fixtures before merging HUD changes. Static fixtures alone cannot detect changes in Studio. The included workflow tests the checker on pushes and pull requests.
 

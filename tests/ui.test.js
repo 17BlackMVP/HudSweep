@@ -163,3 +163,23 @@ test('mixed, truncated and ambiguous Output stays editable with exports disabled
     assert.equal(dom.status.textContent,'Invalid capture');
   }
 });
+
+test('pasted browser reports recheck the scene using current thresholds',async()=>{
+  const {dom,download}=loadInspector();
+  dom.pin.click();
+  dom.clean.click();
+  dom.save.click();
+  const saved=await download();
+  dom.clear.click();
+  dom.min.value='48';
+  dom.source.value=JSON.stringify(saved);
+  dom.source.oninput();
+  dom.run.click();
+  assert.equal(dom.status.textContent,'1 finding');
+  assert.deepEqual(JSON.parse(dom.source.value),saved.scene);
+  dom.save.click();
+  const rechecked=await download();
+  assert.equal(rechecked.minimum,48);
+  assert.equal(rechecked.findings[0].rule,'target');
+  assert.equal(rechecked.comparison,undefined);
+});

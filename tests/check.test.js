@@ -22,3 +22,8 @@ test('CLI status',()=>{
   assert.equal(run('tests/pass.json'),0);
   assert.equal(run('missing.json'),2);
 });
+test('raw captures with extra metadata keep their own controls',()=>{
+  const raw = {...demo,scene:require('../fixed.json'),findings:[]};
+  assert.equal(audit.captureScene(raw),raw);
+  assert.equal(audit(audit.captureScene(raw)).length,3);
+});
