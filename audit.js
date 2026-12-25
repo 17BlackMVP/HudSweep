@@ -37,6 +37,16 @@ function audit(scene, minimum = 44, tolerance = 0) {
   });
   return findings;
 }
+// Native JSON errors can quote private control names in CI logs or screenshots.
+function parseCaptureJSON(text, inputNumber) {
+  try {
+    return JSON.parse(text.replace(/^\uFEFF/, ''));
+  } catch {
+    const where = inputNumber ? ' in input ' + inputNumber : '';
+    throw Error('Invalid JSON' + where + '. Check for missing quotes, trailing commas or a truncated capture.');
+  }
+}
+
 // Use only the geometry from browser reports. Recompute findings on every import.
 // A raw capture may contain extra fields, so its top-level items take precedence.
 function captureScene(data) {
@@ -56,6 +66,7 @@ function exampleScene(scene, finding) {
 
 if (typeof module !== 'undefined') {
   module.exports = audit;
+  module.exports.parseCaptureJSON = parseCaptureJSON;
   module.exports.captureScene = captureScene;
   module.exports.exampleScene = exampleScene;
 }

@@ -153,7 +153,7 @@ el('next').onclick=()=>changePage(1);
 // Never pick a capture out of a multi-line log or discard arbitrary trailing text.
 function readCapture(text) {
   try {
-    return {scene:JSON.parse(text),fromOutput:false};
+    return {scene:parseCaptureJSON(text),fromOutput:false};
   } catch {
     const line=text.trim();
     const start=line.indexOf('{'), end=line.lastIndexOf('}');
@@ -161,7 +161,7 @@ function readCapture(text) {
     if (start>=0 && end>start && !/[\r\n]/.test(line) && (time || source) &&
         (!time || /^\d{2}:\d{2}:\d{2}(?:\.\d{3})?$/.test(time)) &&
         (!source || /^-\s*Client(?:\s*-\s*[^{}]+:\d+)?$/.test(source))) {
-      const scene=JSON.parse(line.slice(start,end+1));
+      const scene=parseCaptureJSON(line.slice(start,end+1));
       return {scene,fromOutput:true};
     }
     throw Error('Paste one complete capture as JSON or a single Studio Output line.');
@@ -243,7 +243,7 @@ el('file').onchange=async()=>{
   const ticket=++revision;
   try {
     if(file.size>2*1024*1024) throw Error('Choose a JSON file smaller than 2 MiB.');
-    const data=JSON.parse(await file.text());
+    const data=parseCaptureJSON(await file.text());
     if(ticket!==revision) return;
     const scene=captureScene(data);
     audit(scene);

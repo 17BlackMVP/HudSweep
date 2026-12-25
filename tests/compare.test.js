@@ -54,3 +54,23 @@ test('CLI tools recheck browser reports and reject invalid saved scenes',t=>{
   assert.equal(run('cli.js',file).status,2);
   assert.equal(run('compare.js',file,'fixed.json').status,2);
 });
+
+test('CLI tools accept a leading UTF-8 BOM and keep malformed JSON out of logs',t=>{
+  const fs=require('node:fs'), path=require('node:path');
+  const dir=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'hudsweep-'));
+  t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+  const file=path.join(dir,'capture.json');
+  const run=script=>require('node:child_process').spawnSync(
+    process.execPath,[script,'fixed.json',file],{encoding:'utf8'});
+  fs.writeFileSync(file,'\uFEFF'+JSON.stringify(fixed));
+  for (const script of ['cli.js','compare.js']) assert.equal(run(script).status,0);
+
+  fs.writeFileSync(file,'{"id":PRIVATE_MARKER}');
+  for (const script of ['cli.js','compare.js']) {
+    const result=run(script);
+    assert.equal(result.status,2);
+    assert.equal(result.stdout,'');
+    assert.match(result.stderr,/Invalid JSON in input 2/);
+    assert.doesNotMatch(result.stderr,/PRIVATE/);
+  }
+});

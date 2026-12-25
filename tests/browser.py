@@ -45,14 +45,16 @@ with sync_playwright() as p:
         page.wait_for_function("document.querySelector('#changes').textContent.includes('3 unchanged')")
         page.set_input_files("#file", str(exported))
         page.wait_for_function("document.querySelector('#changes').textContent.includes('3 resolved')")
-        page.set_input_files("#file", {"name":"broken.json","mimeType":"application/json","buffer":b"{"})
+        page.set_input_files("#file", {"name":"broken.json","mimeType":"application/json","buffer":b'{"id":PRIVATE_MARKER}'})
         page.wait_for_function("document.querySelector('#error').textContent.includes('File not loaded')")
+        assert "Invalid JSON" in page.inner_text("#error")
+        assert "PRIVATE" not in page.inner_text("#error")
         page.click("#clear")
         assert page.inner_text("#changes") == ""
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         assert page.inner_text("#status") == "0 findings"
         page.click("summary")
-        page.fill("#source", exported.read_text())
+        page.fill("#source", "\ufeff" + exported.read_text())
         page.click("#run")
         assert page.inner_text("#status") == "0 findings"
         assert page.inner_text("#changes") == ""

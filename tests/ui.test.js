@@ -183,3 +183,24 @@ test('pasted browser reports recheck the scene using current thresholds',async()
   assert.equal(rechecked.findings[0].rule,'target');
   assert.equal(rechecked.comparison,undefined);
 });
+
+test('UTF-8 BOM pastes load and malformed Studio or file input stays out of errors',async()=>{
+  const {dom}=loadInspector();
+  dom.source.value='\uFEFF'+JSON.stringify(require('../fixed.json'));
+  dom.source.oninput();
+  dom.run.click();
+  assert.equal(dom.status.textContent,'0 findings');
+  const broken='{"id":PRIVATE_MARKER}';
+  dom.file.files=[{size:broken.length,text:async()=>broken}];
+  await dom.file.onchange();
+  assert.match(dom.error.textContent,/File not loaded\. Invalid JSON/);
+  assert.doesNotMatch(dom.error.textContent,/PRIVATE/);
+  assert.equal(dom.status.textContent,'0 findings');
+
+  dom.source.value='10:11:12.123  '+broken+'  -  Client - LocalScript:5';
+  dom.source.oninput();
+  dom.run.click();
+  assert.match(dom.error.textContent,/Invalid JSON/);
+  assert.doesNotMatch(dom.error.textContent,/PRIVATE/);
+  assert.equal(dom.save.disabled,true);
+});
