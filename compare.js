@@ -33,13 +33,11 @@ function compare(before, after, minimum = 44, tolerance = 0) {
 
 if (typeof module !== 'undefined') module.exports = compare;
 if (typeof module !== 'undefined' && require.main === module) {
-  const fs = require('node:fs');
-  const {captureScene,parseCaptureJSON} = require('./audit');
+  const readCapture = require('./read-capture');
   try {
     const files = process.argv.slice(2);
     if (files.length !== 2) throw Error('Usage: node compare.js before.json after.json');
-    const scenes = files.map((file,index) =>
-      captureScene(parseCaptureJSON(fs.readFileSync(file,'utf8'),index+1)));
+    const scenes = files.map((file,index) => readCapture(file,index+1));
     const diff = compare(...scenes);
     console.log(JSON.stringify(diff,null,2));
     process.exitCode = diff.introduced.length || diff.changed.length || diff.missingControls.length ? 1 : 0;

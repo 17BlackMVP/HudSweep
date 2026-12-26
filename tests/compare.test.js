@@ -74,3 +74,19 @@ test('CLI tools accept a leading UTF-8 BOM and keep malformed JSON out of logs',
     assert.doesNotMatch(result.stderr,/PRIVATE/);
   }
 });
+
+test('CLI read errors identify the input without disclosing its path',t=>{
+  const fs=require('node:fs'), path=require('node:path');
+  const dir=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'hudsweep-'));
+  t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+  const missing=path.join(dir,'PRIVATE_MARKER.json');
+  for (const script of ['cli.js','compare.js']) {
+    for (const files of [[missing,'fixed.json'],['fixed.json',missing]]) {
+      const result=require('node:child_process').spawnSync(
+        process.execPath,[script,...files],{encoding:'utf8'});
+      assert.equal(result.status,2);
+      assert.equal(result.stdout,'');
+      assert.equal(result.stderr.trim(),'Cannot read input '+(files.indexOf(missing)+1)+' (ENOENT)');
+    }
+  }
+});

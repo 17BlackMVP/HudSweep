@@ -77,7 +77,7 @@ Use Node.js 22+ from the project root. No npm install required.
 
 Both commands accept a mix of raw captures and browser reports. For example, export the problem demo, save it in the project folder as `hudsweep-report.json` and run `node compare.js hudsweep-report.json fixed.json`. Expect three resolved findings. The CLI checks the geometry again using the defaults (44 px minimum, 0 px tolerance). The browser uses your current settings when you paste or open a report. Neither imports saved findings or a previous comparison.
 
-Save captures as UTF-8. A leading byte order mark (BOM) is accepted. If you see `Invalid JSON in input 2`, check the second file for a truncated capture or a trailing comma. Syntax errors omit the input text. Successful reports can include file paths and control names, so review them before sharing logs.
+Save captures as UTF-8. A leading byte order mark (BOM) is accepted. If you see `Invalid JSON in input 2`, check the second file for a truncated capture or a trailing comma. Syntax errors omit the input text. A message like `Cannot read input 2 (ENOENT)` means the second path could not be found. File read errors omit the path so private folder names stay out of error logs. Successful reports can include file paths and control names, so review them before sharing logs.
 
 The CLI prints JSON with default thresholds. Exit 0 means clean, 1 means findings or empty capture, 2 means input error. The last example deliberately exits 1. In your project, run the CLI against newly captured fixtures before merging HUD changes. Static fixtures alone cannot detect changes in Studio. The included workflow tests the checker on pushes and pull requests.
 
